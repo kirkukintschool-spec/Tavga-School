@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدرسة تاڤگة ذات المعايير الدولية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
+    body { font-family: 'Noto Naskh Arabic', 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      header, button, input, select, textarea, label, #toast { display: none !important; }
+      #scrollArea { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+  <div class="w-full max-w-md bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[92vh] max-h-[860px] relative">
+
+    <!-- الشريط العلوي -->
+    <header class="bg-white border-b border-slate-100 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="brandLogoBox" onclick="onLogoClick()" title="شعار المدرسة" class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm shrink-0 overflow-hidden">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </button>
+        <input id="logoQuickInput" type="file" accept="image/*" class="hidden" onchange="handleSchoolLogoUpload(event)" />
+        <span id="brandTitle" class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">مدرسة تاڤگة ذات المعايير الدولية</span>
+      </div>
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button type="button" onclick="setLang('ar')" id="lang-ar" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-sm">عربي</button>
+        <button type="button" onclick="setLang('ckb')" id="lang-ckb" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600">کوردی</button>
+        <button type="button" onclick="setLang('en')" id="lang-en" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600">EN</button>
+      </div>
+    </header>
+
+    <!-- منطقة المحتوى -->
+    <div id="scrollArea" class="flex-1 overflow-y-auto pb-16">
+
+      <!-- شاشة تسجيل الدخول -->
+      <section id="loginScreen" class="p-5 space-y-4">
+        <div class="text-center pt-2">
+          <h1 id="loginTitle" class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h1>
+          <p id="loginSub" class="text-xs text-slate-500 mt-1">الكادر يدخل باليوزرنيم + الباسوورد، وأولياء الأمور برقم الموبايل + الكود</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div>
+            <label id="lblLoginUser" class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم أو رقم الموبايل</label>
+            <input id="loginUser" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="owner / 07701234567" />
+          </div>
+          <div>
+            <label id="lblLoginPass" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور / الكود الخاص</label>
+            <div class="relative">
+              <input id="loginCode" type="password" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="OWN-9001" />
+              <button type="button" onclick="toggleLoginCodeVisibility()" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                <i id="loginEyeIcon" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none">
+            <input id="rememberMeCheck" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span id="lblRememberMe">إبقاء تسجيل الدخول محفوظاً على هذا الجهاز</span>
+          </label>
+          <p id="loginError" class="hidden text-xs font-bold text-red-600 bg-red-50 px-3 py-2 rounded-xl"></p>
+          <button id="loginBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">دخول</button>
+        </form>
+
+        <!-- أزرار الدخول السريع حسب اللغة -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 space-y-2">
+          <p id="lblQuickTitle" class="text-[11px] font-bold text-slate-500">دخول سريع للتجربة</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="quickLogin('owner','OWN-9001')" id="qOwner" class="py-2 px-2 rounded-xl bg-slate-900 text-white text-xs font-bold">اونر</button>
+            <button type="button" onclick="quickLogin('supervisor','SUP-2026')" id="qSupervisor" class="py-2 px-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">المشرف</button>
+            <button type="button" onclick="quickLogin('principal','PRN-2026')" id="qPrincipal" class="py-2 px-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">المدير</button>
+            <button type="button" onclick="quickLogin('deputy','DEP-2026')" id="qDeputy" class="py-2 px-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">المعاون</button>
+            <button type="button" onclick="quickLogin('ahmed','TCH-101')" id="qTeacher" class="py-2 px-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">معلم</button>
+            <button type="button" onclick="quickLogin('07701234567','PAR-4821')" id="qParent" class="py-2 px-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">ولي أمر</button>
+          </div>
+        </div>
+
+        <!-- استعادة حساب الأونر -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+          <button type="button" onclick="toggleRecoveryBox()" class="w-full flex items-center justify-between text-xs font-bold text-slate-700">
+            <span id="lblRecoveryToggle"><i class="fa-solid fa-shield-halved text-amber-600 mx-1"></i>استعادة حساب الأونر</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+          <div id="recoveryBox" class="hidden space-y-2 pt-2 border-t border-slate-100">
+            <input id="recEmail" type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="kirkuk.int.school@gmail.com" />
+            <input id="recPhone" type="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="رقم الطوارئ المسجل" />
+            <button type="button" onclick="recoverOwnerAccount()" id="btnRecoverOwner" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-xs">تحقق واستعادة</button>
+            <p id="recoveryResult" class="hidden text-[11px] font-mono bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- واجهة المعلم -->
+      <section id="teacherView" class="hidden">
+        <header class="bg-gradient-to-l from-blue-700 to-blue-600 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-blue-100">معلم</p>
+              <h2 id="tName" class="font-bold text-base"></h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+
+        <div class="px-3 mt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="switchTeacherTab('prep')" id="tTab-prep" class="t-tab px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap">التحضير اليومي</button>
+          <button type="button" onclick="switchTeacherTab('homework')" id="tTab-homework" class="t-tab px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">الواجبات اليومية</button>
+          <button type="button" onclick="switchTeacherTab('schedule')" id="tTab-schedule" class="t-tab px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">جدولي</button>
+          <button type="button" onclick="switchTeacherTab('directives')" id="tTab-directives" class="t-tab px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">التوجيهات والكتب</button>
+        </div>
+
+        <div class="p-3 space-y-3">
+          <div id="tPanel-prep" class="t-panel space-y-2.5">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="prepGrade" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select>
+                <input id="prepSubject" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" placeholder="المادة" />
+              </div>
+              <input id="prepTopic" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="موضوع التحضير اليومي..." />
+              <button type="button" onclick="addDailyPrep()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">حفظ التحضير اليومي</button>
+            </div>
+            <div id="tPrepList" class="space-y-2"></div>
+          </div>
+
+          <div id="tPanel-homework" class="t-panel hidden space-y-3">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="hwGrade" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select>
+                <select id="hwSection" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                  <option value="أ">أ</option><option value="ب">ب</option>
+                </select>
+              </div>
+              <input id="hwTitle" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="عنوان الواجب اليومي" />
+              <textarea id="hwDesc" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="تفاصيل الواجب..."></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl py-2 px-2 text-center text-xs font-bold">
+                  <i class="fa-solid fa-image mx-1"></i> صورة
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAttachFile(event, 'image')" />
+                </label>
+                <label class="cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl py-2 px-2 text-center text-xs font-bold">
+                  <i class="fa-solid fa-file-pdf mx-1"></i> PDF
+                  <input type="file" accept="application/pdf" class="hidden" onchange="handleAttachFile(event, 'pdf')" />
+                </label>
+              </div>
+              <div id="hwAttachmentPreview" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between text-xs">
+                <span id="hwAttachmentName" class="truncate font-bold text-slate-700"></span>
+                <button type="button" onclick="clearAttachment()" class="text-red-600 font-bold px-2">حذف</button>
+              </div>
+              <button type="button" onclick="publishHomework()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs">نشر الواجب</button>
+            </div>
+            <div id="tHomeworkList" class="space-y-2"></div>
+          </div>
+
+          <div id="tPanel-schedule" class="t-panel hidden space-y-3">
+            <div class="bg-white rounded-2xl p-3 border border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                <i class="fa-solid fa-wifi-slash mx-1"></i>أوفلاين
+              </span>
+              <select id="tScheduleDay" onchange="renderTeacherSchedule()" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold">
+                <option value="الأحد">الأحد</option>
+                <option value="الإثنين">الإثنين</option>
+                <option value="الثلاثاء">الثلاثاء</option>
+                <option value="الأربعاء">الأربعاء</option>
+                <option value="الخميس">الخميس</option>
+              </select>
+            </div>
+            <div id="tScheduleList" class="space-y-2"></div>
+          </div>
+
+          <div id="tPanel-directives" class="t-panel hidden space-y-3">
+            <div class="space-y-2">
+              <h3 class="text-xs font-extrabold text-slate-700 px-1">التوجيهات الإدارية</h3>
+              <div id="tDirectivesList" class="space-y-2"></div>
+            </div>
+            <div class="space-y-2">
+              <h3 class="text-xs font-extrabold text-slate-700 px-1">الكتب الرسمية</h3>
+              <div id="tBooksList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- واجهة المشرف (تضم المدير والمعاون) -->
+      <section id="supervisorView" class="hidden">
+        <header class="bg-gradient-to-l from-purple-700 to-purple-600 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-purple-100">متابعة الكادر والإدارة</p>
+              <h2 class="font-bold text-base">المشرف</h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+        <div class="p-3 space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">الإدارة (المدير والمعاون)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openAdminSubView('principal')" class="py-2.5 px-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">المدير</button>
+              <button type="button" onclick="openAdminSubView('deputy')" class="py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">المعاون</button>
+            </div>
+          </div>
+          <div id="supervisorPermissionsBox" class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-1.5"></div>
+          <div id="supervisorSummary" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- واجهة المدير -->
+      <section id="principalView" class="hidden">
+        <header class="bg-gradient-to-l from-amber-700 to-amber-600 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-amber-100">الإدارة</p>
+              <h2 class="font-bold text-base">المدير</h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+        <div class="p-3 space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">إرسال توجيه</h3>
+            <div class="flex gap-2">
+              <input id="principalDirectiveInput" type="text" class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs" placeholder="اكتب توجيه للكادر..." />
+              <button type="button" onclick="sendDirective('المدير', 'principalDirectiveInput')" class="px-3.5 rounded-xl bg-amber-600 text-white text-xs font-bold">إرسال</button>
+            </div>
+          </div>
+          <div id="principalSummary" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- واجهة المعاون -->
+      <section id="deputyView" class="hidden">
+        <header class="bg-gradient-to-l from-indigo-700 to-indigo-600 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-indigo-100">الإدارة</p>
+              <h2 class="font-bold text-base">المعاون</h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+        <div class="p-3 space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">إرسال توجيه</h3>
+            <div class="flex gap-2">
+              <input id="deputyDirectiveInput" type="text" class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs" placeholder="اكتب توجيه..." />
+              <button type="button" onclick="sendDirective('المعاون', 'deputyDirectiveInput')" class="px-3.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">إرسال</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">إرسال كتاب رسمي / ملف</h3>
+            <input id="bookTitleInput" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="عنوان الكتاب الرسمي" />
+            <label class="block cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl py-2 px-3 text-center text-xs font-bold">
+              <i class="fa-solid fa-file-arrow-up mx-1"></i> اختيار ملف الكتاب
+              <input type="file" accept="application/pdf,image/*" class="hidden" onchange="handleBookFile(event)" />
+            </label>
+            <p id="bookFileName" class="text-[11px] text-slate-500 truncate"></p>
+            <button type="button" onclick="publishBook()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl text-xs">إرسال الكتاب</button>
+          </div>
+          <div id="deputyBooksList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- واجهة ولي الأمر -->
+      <section id="parentView" class="hidden">
+        <header class="bg-gradient-to-l from-emerald-700 to-emerald-600 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p id="pPhoneBadge" class="text-[11px] text-emerald-100">ولي أمر</p>
+              <h2 id="pName" class="font-bold text-base"></h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+        <div class="p-3 space-y-2" id="pPanel-homework"></div>
+      </section>
+
+      <!-- واجهة الاونر -->
+      <section id="adminView" class="hidden">
+        <header class="bg-slate-900 text-white p-4 rounded-b-3xl shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-emerald-300">صلاحيات كاملة</p>
+              <h2 class="font-bold text-base">اونر</h2>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-xs font-bold transition">خروج</button>
+          </div>
+        </header>
+
+        <div class="p-3 space-y-3">
+          <!-- ربط وتأكيد إيميل المدرسة -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-envelope-circle-check text-blue-600 mx-1"></i>إيميل المدرسة</h3>
+              <span id="emailVerifiedBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600">غير مؤكد</span>
+            </div>
+            <input id="schoolEmailInput" type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="kirkuk.int.school@gmail.com" />
+            <input id="schoolEmergencyPhoneInput" type="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="رقم الطوارئ" />
+            <div class="flex gap-1.5">
+              <button type="button" onclick="sendSchoolVerificationCode()" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold">إرسال رمز</button>
+              <input id="schoolVerifyCodeInput" type="text" class="w-24 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-mono text-center" placeholder="الرمز" />
+              <button type="button" onclick="confirmSchoolEmail()" class="flex-1 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">تأكيد</button>
+            </div>
+            <p id="schoolVerifyHint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5"></p>
+          </div>
+
+          <!-- إصدار كود ولي أمر -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-emerald-800"><i class="fa-solid fa-mobile-screen-button mx-1"></i>إصدار كود ولي أمر</h3>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="quickParentPhone" type="tel" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="0770..." />
+              <select id="quickParentGrade" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="quickParentStudentName" type="text" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="اسم الطالب" />
+              <button type="button" onclick="issueParentCodeByPhone()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">إصدار</button>
+            </div>
+            <div id="issuedParentCodeBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p id="issuedParentInfo" class="font-bold text-slate-800 truncate"></p>
+                <p id="issuedParentCodeText" class="font-mono font-extrabold text-emerald-700 text-sm"></p>
+              </div>
+              <button type="button" onclick="copyIssuedParentCode()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] shrink-0">نسخ</button>
+            </div>
+          </div>
+
+          <!-- حسابات الكادر -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-user-shield text-amber-600 mx-1"></i>حسابات الكادر</h3>
+              <input id="staffSearchInput" type="text" oninput="renderAdminStaffCodes()" class="w-32 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs" placeholder="بحث..." />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="newStaffName" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs" placeholder="الاسم" />
+              <input id="newStaffUser" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-mono" placeholder="يوزرنيم" />
+              <input id="newStaffPass" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-mono" placeholder="باسوورد" />
+            </div>
+            <div class="flex gap-1.5">
+              <select id="newStaffRole" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                <option value="teacher">معلم</option>
+                <option value="supervisor">المشرف</option>
+                <option value="principal">المدير</option>
+                <option value="deputy">المعاون</option>
+              </select>
+              <button type="button" onclick="addOrUpdateStaffAccount()" class="px-4 bg-slate-900 text-white font-bold py-1.5 rounded-xl text-xs shrink-0">حفظ</button>
+            </div>
+            <div id="adminStaffCodesList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- مصفوفة صلاحيات الكادر -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">صلاحيات الكادر</h3>
+            <div id="permissionsMatrix" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- إدارة الطلاب -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-users text-blue-600 mx-1"></i>الطلاب (<span id="studentsCountBadge">0</span>)</h3>
+              <input id="studentSearchInput" type="text" oninput="renderAdminStudents()" class="w-36 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs" placeholder="بحث..." />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="stuNameInput" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" placeholder="اسم الطالب" />
+              <input id="stuPhoneInput" type="tel" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" placeholder="موبايل ولي الأمر" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="stuGradeInput" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+              <select id="stuSectionInput" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold">
+                <option value="أ">أ</option><option value="ب">ب</option>
+              </select>
+              <input id="stuCodeInput" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-mono" placeholder="كود" />
+            </div>
+            <button type="button" onclick="addStudent()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">إضافة طالب</button>
+
+            <textarea id="bulkStudentsInput" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" placeholder="استيراد جماعي (الاسم,الصف,الشعبة,الموبايل,الكود)"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="importStudentsBulk()" class="bg-slate-900 text-white font-bold py-2 rounded-xl text-xs">استيراد النص</button>
+              <label class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold py-2 rounded-xl text-xs text-center">
+                <i class="fa-solid fa-folder-open mx-1"></i>CSV / TXT / Word
+                <input type="file" accept=".csv,.txt,.doc,.docx,.htm,.html" class="hidden" onchange="importStudentsFile(event)" />
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-100 rounded-xl px-2.5 py-1.5 text-xs">
+              <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none">
+                <input id="selectAllStudentsCheck" type="checkbox" onchange="toggleSelectAllStudents(this.checked)" class="rounded border-slate-300 text-blue-600" />
+                <span>تحديد الكل</span>
+              </label>
+              <button type="button" onclick="deleteSelectedStudents()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px]">
+                حذف المحدد (<span id="selectedStudentsCount">0</span>)
+              </button>
+            </div>
+
+            <div id="adminStudentsList" class="max-h-48 overflow-y-auto space-y-1.5"></div>
+          </div>
+
+          <!-- الجدول الأسبوعي -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
+            <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-calendar-days text-indigo-600 mx-1"></i>الجدول الأسبوعي</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="schDayAdmin" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="الأحد">الأحد</option><option value="الإثنين">الإثنين</option>
+                <option value="الثلاثاء">الثلاثاء</option><option value="الأربعاء">الأربعاء</option><option value="الخميس">الخميس</option>
+              </select>
+              <select id="schPeriodAdmin" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="schGradeAdmin" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+              <select id="schSectionAdmin" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="أ">أ</option><option value="ب">ب</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="schSubjectAdmin" type="text" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" placeholder="المادة" />
+              <select id="schTeacherAdmin" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="ahmed">أ. أحمد علي</option>
+                <option value="zainab">أ. زينب كريم</option>
+              </select>
+            </div>
+            <button type="button" onclick="addWeeklyScheduleSlot()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs">إضافة حصة</button>
+            <div id="adminScheduleList" class="max-h-44 overflow-y-auto space-y-1.5"></div>
+          </div>
+
+          <!-- التصدير والاستعادة -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
+            <h3 class="font-bold text-xs text-slate-800">تصدير واستعادة النسخة الاحتياطية</h3>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="exportCSV()" class="bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">CSV</button>
+              <button type="button" onclick="exportWord()" class="bg-indigo-600 text-white font-bold py-2 rounded-xl text-xs">Word</button>
+              <button type="button" onclick="window.print()" class="bg-rose-600 text-white font-bold py-2 rounded-xl text-xs">PDF</button>
+              <button type="button" onclick="exportJSON()" class="bg-blue-600 text-white font-bold py-2 rounded-xl text-xs">JSON</button>
+            </div>
+            <label class="block cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs text-center">
+              استعادة نسخة احتياطية JSON
+              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="toast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg z-50"></div>
+  </div>
+
+  <div id="imgModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="imgModalSrc" src="" alt="preview" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl" />
+  </div>
+
+  <script>
+    const GRADE_NAMES = {
+      ar: { 1: 'الأول', 2: 'الثاني', 3: 'الثالث', 4: 'الرابع', 5: 'الخامس', 6: 'السادس' },
+      ckb: { 1: 'یەکەم', 2: 'دووەم', 3: 'سێیەم', 4: 'چوارەم', 5: 'پێنجەم', 6: 'شەشەم' },
+      en: { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th' }
+    };
+
+    const UI_TEXT = {
+      ar: {
+        brand: 'مدرسة تاڤگة ذات المعايير الدولية',
+        loginTitle: 'تسجيل الدخول',
+        loginSub: 'الكادر يدخل باليوزرنيم + الباسوورد، وأولياء الأمور برقم الموبايل + الكود',
+        loginBtn: 'دخول',
+        rememberMe: 'إبقاء تسجيل الدخول محفوظاً على هذا الجهاز',
+        recoveryToggle: 'استعادة حساب الاونر',
+        recoverOwner: 'تحقق واستعادة',
+        quickTitle: 'دخول سريع للتجربة',
+        qOwner: 'اونر', qSupervisor: 'المشرف', qPrincipal: 'المدير', qDeputy: 'المعاون', qTeacher: 'معلم', qParent: 'ولي أمر'
+      },
+      ckb: {
+        brand: 'قوتابخانەی تاڤگە بە ستانداردی نێودەوڵەتی',
+        loginTitle: 'چوونە ژوورەوە',
+        loginSub: 'ستاف بە ناوی بەکارهێنەر و وشەی نهێنی، و بەخێوکەران بە مۆبایل و کۆد',
+        loginBtn: 'چوونە ژوورەوە',
+        rememberMe: 'هێشتنەوەی چوونە ژوورەوە لەسەر ئەم ئامێرە',
+        recoveryToggle: 'گەڕاندنەوەی هەژماری اونر',
+        recoverOwner: 'پشتڕاستکردنەوە و گەڕاندنەوە',
+        quickTitle: 'چوونە ژوورەوەی خێرا',
+        qOwner: 'اونر', qSupervisor: 'سەرپەرشتیار', qPrincipal: 'بەڕێوەبەر', qDeputy: 'یاریدەدەر', qTeacher: 'مامۆستا', qParent: 'بەخێوکەر'
+      },
+      en: {
+        brand: 'Tavga International Standards School',
+        loginTitle: 'Sign In',
+        loginSub: 'Staff sign in with username + password; parents with mobile + code',
+        loginBtn: 'Login',
+        rememberMe: 'Keep me signed in on this device',
+        recoveryToggle: 'Recover Owner Account',
+        recoverOwner: 'Verify & Recover',
+        quickTitle: 'Quick Demo Login',
+        qOwner: 'Owner', qSupervisor: 'Supervisor', qPrincipal: 'Principal', qDeputy: 'Deputy', qTeacher: 'Teacher', qParent: 'Parent'
+      }
+    };
+
+    const DEFAULT_STAFF = [
+      { username: 'owner', code: 'OWN-9001', active: true, role: 'admin', name: { ar: 'اونر', ckb: 'اونر', en: 'Owner' } },
+      { username: 'supervisor', code: 'SUP-2026', active: true, role: 'supervisor', name: { ar: 'المشرف', ckb: 'سەرپەرشتیار', en: 'Supervisor' } },
+      { username: 'principal', code: 'PRN-2026', active: true, role: 'principal', name: { ar: 'المدير', ckb: 'بەڕێوەبەر', en: 'Principal' } },
+      { username: 'deputy', code: 'DEP-2026', active: true, role: 'deputy', name: { ar: 'المعاون', ckb: 'یاریدەدەر', en: 'Deputy' } },
+      { username: 'ahmed', code: 'TCH-101', active: true, role: 'teacher', name: { ar: 'أ. أحمد علي', ckb: 'م. ئەحمەد عەلی', en: 'Mr. Ahmed Ali' } },
+      { username: 'zainab', code: 'TCH-102', active: true, role: 'teacher', name: { ar: 'أ. زينب كريم', ckb: 'م. زەینەب کەریم', en: 'Ms. Zainab Karim' } }
+    ];
+
+    const DEFAULT_PERMISSIONS = {
+      supervisor: { viewAll: true, directives: true, books: false },
+      principal: { viewAll: true, directives: true, books: true },
+      deputy: { viewAll: true, directives: true, books: true },
+      teacher: { viewAll: false, directives: false, books: false }
+    };
+
+    const state = {
+      lang: 'ar',
+      user: null,
+      draftAttachment: null,
+      draftBook: null,
+      pendingVerifyCode: '',
+      selectedStudentIds: [],
+      schoolContact: loadStorage('tavga_school_contact_v1', { email: 'kirkuk.int.school@gmail.com', emergencyPhone: '', verified: false }),
+      staff: loadStorage('tavga_staff_codes_v2', DEFAULT_STAFF),
+      permissions: loadStorage('tavga_permissions_v1', DEFAULT_PERMISSIONS),
+      students: loadStorage('tavga_students_v2', [
+        { id: 1, name: 'سيف أحمد', grade: '1', section: 'أ', phone: '07701234567', accessCode: 'PAR-4821', active: true }
+      ]),
+      preps: loadStorage('tavga_preps_v2', []),
+      directives: loadStorage('tavga_directives_v2', []),
+      books: loadStorage('tavga_books_v2', []),
+      homeworks: loadStorage('tavga_homeworks_v2', []),
+      weeklySchedule: loadStorage('tavga_weekly_schedule_v1', [
+        { id: 1, day: 'الأحد', period: '1', grade: '1', section: 'أ', subject: 'رياضيات', teacher: 'ahmed' },
+        { id: 2, day: 'الأحد', period: '2', grade: '2', section: 'ب', subject: 'علوم', teacher: 'ahmed' },
+        { id: 3, day: 'الإثنين', period: '1', grade: '3', section: 'أ', subject: 'عربي', teacher: 'zainab' }
+      ])
+    };
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+    function save(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const SESSION_KEY = 'tavga_active_session_v1';
+    function saveSession(userObj) {
+      try {
+        if (!userObj) return localStorage.removeItem(SESSION_KEY);
+        const payload = userObj.role === 'parent'
+          ? { role: 'parent', phone: normalizePhone(userObj.student?.phone || userObj.username), code: userObj.student?.accessCode || '' }
+          : { role: 'staff', username: userObj.username };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const sess = JSON.parse(raw);
+        if (sess.role === 'staff') {
+          const staff = state.staff.find(a => a.username.toLowerCase() === String(sess.username || '').toLowerCase());
+          if (staff && staff.active !== false) { state.user = staff; showView(); return true; }
+        } else if (sess.role === 'parent') {
+          const st = state.students.find(s => normalizePhone(s.phone) === normalizePhone(sess.phone) && String(s.accessCode || '').toUpperCase() === String(sess.code || '').toUpperCase());
+          if (st && st.active !== false) {
+            state.user = { username: st.phone, role: 'parent', student: st, name: { ar: `ولي أمر ${st.name}`, ckb: `بەخێوکەری ${st.name}`, en: `${st.name} Parent` } };
+            showView(); return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function gradeLabel(g) { return (GRADE_NAMES[state.lang] || GRADE_NAMES.ar)[g] || g; }
+    function personName(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[state.lang] || obj.ar || obj.ckb || obj.en || '';
+    }
+    function generateUniqueCode(prefix = 'USR') { return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`; }
+    function normalizePhone(raw) { return String(raw || '').replace(/[^\d+]/g, '').replace(/^00/, '+'); }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      ['ar', 'ckb', 'en'].forEach(l => {
+        const b = document.getElementById('lang-' + l);
+        b.className = l === lang ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-sm' : 'px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600';
+      });
+      const t = UI_TEXT[lang] || UI_TEXT.ar;
+      document.title = t.brand;
+      document.getElementById('brandTitle').textContent = t.brand;
+      document.getElementById('loginTitle').textContent = t.loginTitle;
+      document.getElementById('loginSub').textContent = t.loginSub;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('lblRememberMe').textContent = t.rememberMe;
+      document.getElementById('lblRecoveryToggle').innerHTML = `<i class="fa-solid fa-shield-halved text-amber-600 mx-1"></i>${t.recoveryToggle}`;
+      document.getElementById('btnRecoverOwner').textContent = t.recoverOwner;
+      document.getElementById('lblQuickTitle').textContent = t.quickTitle;
+      document.getElementById('qOwner').textContent = t.qOwner;
+      document.getElementById('qSupervisor').textContent = t.qSupervisor;
+      document.getElementById('qPrincipal').textContent = t.qPrincipal;
+      document.getElementById('qDeputy').textContent = t.qDeputy;
+      document.getElementById('qTeacher').textContent = t.qTeacher;
+      document.getElementById('qParent').textContent = t.qParent;
+      if (state.user) {
+        if (state.user.role === 'teacher') document.getElementById('tName').textContent = personName(state.user.name);
+        if (state.user.role === 'parent') document.getElementById('pName').textContent = personName(state.user.name);
+      }
+      renderAll();
+    }
+
+    function quickLogin(u, code) {
+      document.getElementById('loginUser').value = u;
+      document.getElementById('loginCode').value = code;
+      document.getElementById('loginBtn').click();
+    }
+
+    function toggleLoginCodeVisibility() {
+      const inp = document.getElementById('loginCode');
+      const icon = document.getElementById('loginEyeIcon');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      icon.className = isPass ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    }
+
+    function toggleRecoveryBox() { document.getElementById('recoveryBox').classList.toggle('hidden'); }
+
+    function sendSchoolVerificationCode() {
+      const email = document.getElementById('schoolEmailInput').value.trim();
+      if (!email || !email.includes('@')) return toast('اكتب إيميل صحيح');
+      state.pendingVerifyCode = String(Math.floor(100000 + Math.random() * 900000));
+      const hint = document.getElementById('schoolVerifyHint');
+      hint.textContent = `رمز التأكيد: ${state.pendingVerifyCode}`;
+      hint.classList.remove('hidden');
+    }
+
+    function confirmSchoolEmail() {
+      const email = document.getElementById('schoolEmailInput').value.trim();
+      const emergencyPhone = document.getElementById('schoolEmergencyPhoneInput').value.trim();
+      const code = document.getElementById('schoolVerifyCodeInput').value.trim();
+      if (!email) return toast('اكتب إيميل المدرسة');
+      if (state.pendingVerifyCode && code !== state.pendingVerifyCode) return toast('الرمز غير صحيح');
+      state.schoolContact = { email, emergencyPhone, verified: true };
+      save('tavga_school_contact_v1', state.schoolContact);
+      renderSchoolContact();
+      toast('تم الحفظ');
+    }
+
+    function recoverOwnerAccount() {
+      const email = document.getElementById('recEmail').value.trim().toLowerCase();
+      const phone = normalizePhone(document.getElementById('recPhone').value.trim());
+      const res = document.getElementById('recoveryResult');
+      const savedEmail = (state.schoolContact.email || '').trim().toLowerCase();
+      const savedPhone = normalizePhone(state.schoolContact.emergencyPhone || '');
+      if ((!savedEmail && !savedPhone) || (savedEmail && email === savedEmail) || (savedPhone && phone === savedPhone)) {
+        const owner = state.staff.find(a => a.username === 'owner');
+        res.textContent = `owner / ${owner?.code || 'OWN-9001'}`;
+      } else {
+        res.textContent = 'غير مطابق';
+      }
+      res.classList.remove('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const code = document.getElementById('loginCode').value.trim();
+      const remember = document.getElementById('rememberMeCheck')?.checked !== false;
+      const err = document.getElementById('loginError');
+
+      const staff = state.staff.find(a => a.username.toLowerCase() === u.toLowerCase() && String(a.code || '') === code);
+      if (staff) {
+        if (staff.active === false) { err.textContent = 'الحساب معطّل'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        state.user = staff;
+        saveSession(remember ? staff : null);
+        showView();
+        return;
+      }
+
+      const cleanPhone = normalizePhone(u);
+      const st = state.students.find(s => normalizePhone(s.phone) && normalizePhone(s.phone) === cleanPhone && String(s.accessCode || '').toUpperCase() === code.toUpperCase());
+      if (st) {
+        if (st.active === false) { err.textContent = 'الكود معطّل'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        state.user = { username: st.phone, role: 'parent', student: st, name: { ar: `ولي أمر ${st.name}`, ckb: `بەخێوکەری ${st.name}`, en: `${st.name} Parent` } };
+        saveSession(remember ? state.user : null);
+        showView();
+        return;
+      }
+
+      err.textContent = 'بيانات الدخول غير صحيحة';
+      err.classList.remove('hidden');
+    }
+
+    function logout() {
+      state.user = null;
+      saveSession(null);
+      document.getElementById('loginCode').value = '';
+      ['teacherView', 'supervisorView', 'principalView', 'deputyView', 'parentView', 'adminView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function showView() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      ['teacherView', 'supervisorView', 'principalView', 'deputyView', 'parentView', 'adminView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      const r = state.user.role;
+      if (r === 'admin') document.getElementById('adminView').classList.remove('hidden');
+      else if (r === 'supervisor') document.getElementById('supervisorView').classList.remove('hidden');
+      else if (r === 'principal') document.getElementById('principalView').classList.remove('hidden');
+      else if (r === 'deputy') document.getElementById('deputyView').classList.remove('hidden');
+      else if (r === 'parent') {
+        document.getElementById('parentView').classList.remove('hidden');
+        document.getElementById('pName').textContent = personName(state.user.name);
+        const st = state.user.student;
+        document.getElementById('pPhoneBadge').textContent = `${st.phone} • ${gradeLabel(st.grade)} (${st.section})`;
+      } else {
+        document.getElementById('teacherView').classList.remove('hidden');
+        document.getElementById('tName').textContent = personName(state.user.name);
+        switchTeacherTab('prep');
+      }
+      renderAll();
+    }
+
+    function openAdminSubView(viewId) {
+      ['teacherView', 'supervisorView', 'principalView', 'deputyView', 'parentView', 'adminView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(viewId + 'View').classList.remove('hidden');
+    }
+
+    function onLogoClick() {
+      if (state.user?.role === 'admin') document.getElementById('logoQuickInput').click();
+    }
+
+    function switchTeacherTab(tab) {
+      ['prep', 'homework', 'schedule', 'directives'].forEach(t => {
+        document.getElementById('tPanel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tTab-' + t).className = t === tab
+          ? 't-tab px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap'
+          : 't-tab px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
+      });
+      if (tab === 'schedule') renderTeacherSchedule();
+    }
+
+    function applySchoolLogo() {
+      const box = document.getElementById('brandLogoBox');
+      const logo = localStorage.getItem('tavga_school_logo_v2');
+      if (logo) {
+        box.innerHTML = `<img src="${logo}" alt="logo" class="w-full h-full object-cover" />`;
+        box.className = 'w-8 h-8 rounded-xl overflow-hidden shrink-0';
+      } else {
+        box.innerHTML = `<i class="fa-solid fa-graduation-cap"></i>`;
+        box.className = 'w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm shrink-0';
+      }
+    }
+
+    function handleSchoolLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { localStorage.setItem('tavga_school_logo_v2', reader.result); applySchoolLogo(); toast('تم تحديث الشعار'); }
+        catch (err) { toast('الصورة كبيرة'); }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function addOrUpdateStaffAccount() {
+      const name = document.getElementById('newStaffName').value.trim();
+      const username = document.getElementById('newStaffUser').value.trim();
+      const pass = document.getElementById('newStaffPass').value.trim();
+      const role = document.getElementById('newStaffRole').value;
+      if (!username || !pass) return toast('اكتب اليوزرنيم والباسوورد');
+      const existing = state.staff.find(a => a.username.toLowerCase() === username.toLowerCase());
+      if (existing) {
+        if (name) existing.name = { ar: name, ckb: name, en: name };
+        existing.code = pass;
+        if (existing.username !== 'owner') existing.role = role;
+        existing.active = true;
+      } else {
+        state.staff.push({ username, code: pass, active: true, role, name: { ar: name || username, ckb: name || username, en: name || username } });
+      }
+      save('tavga_staff_codes_v2', state.staff);
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffUser').value = '';
+      document.getElementById('newStaffPass').value = '';
+      renderAdminStaffCodes();
+      toast('تم الحفظ');
+    }
+
+    function editStaffAccount(username) {
+      const m = state.staff.find(a => a.username === username);
+      if (!m) return;
+      document.getElementById('newStaffName').value = personName(m.name);
+      document.getElementById('newStaffUser').value = m.username;
+      document.getElementById('newStaffPass').value = m.code || '';
+      const sel = document.getElementById('newStaffRole');
+      sel.value = m.role || 'teacher';
+      sel.disabled = m.username === 'owner';
+    }
+
+    function toggleStaffActive(username) {
+      const m = state.staff.find(a => a.username === username);
+      if (!m || m.username === 'owner') return;
+      m.active = m.active === false ? true : false;
+      save('tavga_staff_codes_v2', state.staff);
+      renderAdminStaffCodes();
+    }
+
+    function deleteStaffAccount(username) {
+      if (!username || username === 'owner') return;
+      state.staff = state.staff.filter(a => a.username !== username);
+      save('tavga_staff_codes_v2', state.staff);
+      renderAdminStaffCodes();
+    }
+
+    function togglePermission(role, key) {
+      if (!state.permissions[role]) return;
+      state.permissions[role][key] = !state.permissions[role][key];
+      save('tavga_permissions_v1', state.permissions);
+      renderPermissionsMatrix();
+      renderSupervisorPermissions();
+    }
+
+    function issueParentCodeByPhone() {
+      const phoneRaw = document.getElementById('quickParentPhone').value.trim();
+      const cleanPhone = normalizePhone(phoneRaw);
+      if (!cleanPhone || cleanPhone.length < 7) return toast('اكتب رقم موبايل صحيح');
+      const grade = document.getElementById('quickParentGrade').value;
+      const studentNameInput = document.getElementById('quickParentStudentName').value.trim();
+      let st = state.students.find(s => normalizePhone(s.phone) === cleanPhone);
+      if (!st) {
+        st = { id: Date.now() + Math.random(), name: studentNameInput || phoneRaw, grade, section: 'أ', phone: phoneRaw, accessCode: generateUniqueCode('PAR'), active: true };
+        state.students.unshift(st);
+      } else {
+        if (!st.accessCode) st.accessCode = generateUniqueCode('PAR');
+        st.active = true;
+      }
+      save('tavga_students_v2', state.students);
+      renderAdminStudents();
+      document.getElementById('issuedParentInfo').textContent = `${st.name} • ${st.phone}`;
+      document.getElementById('issuedParentCodeText').textContent = st.accessCode;
+      document.getElementById('issuedParentCodeBox').classList.remove('hidden');
+    }
+
+    function copyIssuedParentCode() {
+      const code = document.getElementById('issuedParentCodeText').textContent.trim();
+      if (code) navigator.clipboard?.writeText(code).then(() => toast('تم النسخ')).catch(() => {});
+    }
+
+    function addStudent() {
+      const name = document.getElementById('stuNameInput').value.trim();
+      const grade = document.getElementById('stuGradeInput').value;
+      const section = document.getElementById('stuSectionInput').value;
+      const phone = document.getElementById('stuPhoneInput').value.trim();
+      const accessCode = document.getElementById('stuCodeInput').value.trim().toUpperCase() || generateUniqueCode('PAR');
+      if (!name) return toast('اكتب اسم الطالب');
+      state.students.unshift({ id: Date.now() + Math.random(), name, grade, section, phone, accessCode, active: true });
+      save('tavga_students_v2', state.students);
+      document.getElementById('stuNameInput').value = '';
+      document.getElementById('stuPhoneInput').value = '';
+      document.getElementById('stuCodeInput').value = '';
+      renderAdminStudents();
+    }
+
+    function parseStudents(text) {
+      const lines = String(text || '').replace(/\uFFFD/g, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let count = 0;
+      for (const line of lines) {
+        const parts = line.replace(/^\d+[\).\-\s]+/, '').split(/[,;\t|]/).map(p => p.trim()).filter(Boolean);
+        if (!parts[0]) continue;
+        const grade = ['1','2','3','4','5','6'].includes(parts[1]) ? parts[1] : '1';
+        const accessCode = (parts[4] || generateUniqueCode('PAR')).toUpperCase();
+        state.students.push({ id: Date.now() + Math.random(), name: parts[0], grade, section: parts[2] || 'أ', phone: parts[3] || '', accessCode, active: true });
+        count++;
+      }
+      if (count) { save('tavga_students_v2', state.students); renderAdminStudents(); toast(`+${count}`); }
+    }
+
+    function extractTextFromWordXml(xmlText) {
+      return String(xmlText || '').replace(/<\/w:p>/gi, '\n').replace(/<\/w:tr>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+    }
+
+    async function extractDocxText(file) {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const raw = new TextDecoder('latin1').decode(bytes);
+      const xmlMatch = raw.match(/<w:document[\s\S]*<\/w:document>/);
+      if (xmlMatch) return extractTextFromWordXml(xmlMatch[0]);
+      if (typeof DecompressionStream !== 'undefined') {
+        const pkIdx = raw.indexOf('word/document.xml');
+        if (pkIdx !== -1) {
+          for (let i = pkIdx; i < Math.min(bytes.length - 2, pkIdx + 400); i++) {
+            if (bytes[i] === 0x78 && (bytes[i + 1] === 0x9c || bytes[i + 1] === 0x01 || bytes[i + 1] === 0xda)) {
+              try {
+                const ds = new DecompressionStream('deflate');
+                const writer = ds.writable.getWriter();
+                writer.write(bytes.slice(i));
+                writer.close();
+                const out = await new Response(ds.readable).text();
+                if (out.includes('<w:')) return extractTextFromWordXml(out);
+              } catch (_) {}
+            }
+          }
+        }
+      }
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/[^\u0600-\u06FF\u0750-\u077F0-9a-zA-Z\r\n,;\t| \-]/g, ' ').replace(/\s{2,}/g, '\n');
+    }
+
+    function importStudentsBulk() {
+      const ta = document.getElementById('bulkStudentsInput');
+      parseStudents(ta.value);
+      ta.value = '';
+    }
+
+    async function importStudentsFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lower = (file.name || '').toLowerCase();
+      try {
+        if (lower.endsWith('.docx')) parseStudents(await extractDocxText(file));
+        else if (lower.endsWith('.doc') || lower.endsWith('.htm') || lower.endsWith('.html')) {
+          const raw = await file.text();
+          parseStudents(raw.includes('<w:') ? extractTextFromWordXml(raw) : raw.replace(/<[^>]+>/g, '\n'));
+        } else parseStudents(await file.text());
+      } catch (err) { toast('تعذر قراءة الملف'); }
+      e.target.value = '';
+    }
+
+    function toggleStudentSelect(id, checked) {
+      state.selectedStudentIds = checked ? [...new Set([...state.selectedStudentIds, id])] : state.selectedStudentIds.filter(x => x !== id);
+      updateSelectedStudentsUI();
+    }
+    function toggleSelectAllStudents(checked) {
+      state.selectedStudentIds = checked ? state.students.map(s => s.id) : [];
+      renderAdminStudents();
+    }
+    function deleteSelectedStudents() {
+      if (!state.selectedStudentIds.length) return;
+      state.students = state.students.filter(s => !state.selectedStudentIds.includes(s.id));
+      state.selectedStudentIds = [];
+      save('tavga_students_v2', state.students);
+      renderAdminStudents();
+    }
+    function updateSelectedStudentsUI() {
+      const el = document.getElementById('selectedStudentsCount');
+      if (el) el.textContent = String(state.selectedStudentIds.length);
+      const all = document.getElementById('selectAllStudentsCheck');
+      if (all) all.checked = state.students.length > 0 && state.selectedStudentIds.length === state.students.length;
+    }
+    function rotateStudentCode(id) { const st = state.students.find(s => s.id === id); if (st) { st.accessCode = generateUniqueCode('PAR'); save('tavga_students_v2', state.students); renderAdminStudents(); } }
+    function toggleStudentActive(id) { const st = state.students.find(s => s.id === id); if (st) { st.active = st.active === false ? true : false; save('tavga_students_v2', state.students); renderAdminStudents(); } }
+    function deleteStudent(id) { state.students = state.students.filter(s => s.id !== id); save('tavga_students_v2', state.students); renderAdminStudents(); }
+
+    function addDailyPrep() {
+      const grade = document.getElementById('prepGrade').value;
+      const subject = document.getElementById('prepSubject').value.trim();
+      const topic = document.getElementById('prepTopic').value.trim();
+      if (!subject || !topic) return;
+      state.preps.unshift({ id: Date.now(), grade, subject, topic, teacher: personName(state.user?.name) });
+      save('tavga_preps_v2', state.preps);
+      document.getElementById('prepSubject').value = '';
+      document.getElementById('prepTopic').value = '';
+      renderPreps();
+    }
+
+    function handleAttachFile(e, type) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.draftAttachment = { type, name: file.name, dataUrl: reader.result };
+        document.getElementById('hwAttachmentName').textContent = file.name;
+        document.getElementById('hwAttachmentPreview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearAttachment() { state.draftAttachment = null; document.getElementById('hwAttachmentPreview').classList.add('hidden'); }
+    function publishHomework() {
+      const grade = document.getElementById('hwGrade').value;
+      const section = document.getElementById('hwSection').value;
+      const title = document.getElementById('hwTitle').value.trim();
+      const desc = document.getElementById('hwDesc').value.trim();
+      if (!title) return;
+      state.homeworks.unshift({ id: Date.now(), grade, section, title, desc, teacher: personName(state.user?.name), attachment: state.draftAttachment });
+      save('tavga_homeworks_v2', state.homeworks);
+      document.getElementById('hwTitle').value = '';
+      document.getElementById('hwDesc').value = '';
+      clearAttachment();
+      renderHomework();
+    }
+    function openImage(src) { document.getElementById('imgModalSrc').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
+
+    function sendDirective(from, inputId) {
+      const inp = document.getElementById(inputId);
+      const text = inp.value.trim();
+      if (!text) return;
+      state.directives.unshift({ from, text, time: new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) });
+      save('tavga_directives_v2', state.directives);
+      inp.value = '';
+      renderDirectives();
+      toast('تم الإرسال');
+    }
+
+    function handleBookFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.draftBook = { name: file.name, dataUrl: reader.result }; document.getElementById('bookFileName').textContent = file.name; };
+      reader.readAsDataURL(file);
+    }
+    function publishBook() {
+      const title = document.getElementById('bookTitleInput').value.trim();
+      if (!title) return;
+      state.books.unshift({ id: Date.now(), title, file: state.draftBook });
+      save('tavga_books_v2', state.books);
+      document.getElementById('bookTitleInput').value = '';
+      document.getElementById('bookFileName').textContent = '';
+      state.draftBook = null;
+      renderBooks();
+    }
+
+    function addWeeklyScheduleSlot() {
+      const day = document.getElementById('schDayAdmin').value;
+      const period = document.getElementById('schPeriodAdmin').value;
+      const grade = document.getElementById('schGradeAdmin').value;
+      const section = document.getElementById('schSectionAdmin').value;
+      const subject = document.getElementById('schSubjectAdmin').value.trim();
+      const teacher = document.getElementById('schTeacherAdmin').value;
+      if (!subject) return;
+      state.weeklySchedule.push({ id: Date.now() + Math.random(), day, period, grade, section, subject, teacher });
+      save('tavga_weekly_schedule_v1', state.weeklySchedule);
+      document.getElementById('schSubjectAdmin').value = '';
+      renderAdminSchedule();
+      renderTeacherSchedule();
+    }
+    function deleteWeeklyScheduleSlot(id) {
+      state.weeklySchedule = state.weeklySchedule.filter(x => x.id !== id);
+      save('tavga_weekly_schedule_v1', state.weeklySchedule);
+      renderAdminSchedule();
+      renderTeacherSchedule();
+    }
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+    function exportCSV() { downloadFile('tavga_students.csv', '\ufeff' + ['Name,Grade,Section,Phone,Code', ...state.students.map(s => `"${s.name}",${s.grade},"${s.section}","${s.phone}","${s.accessCode}"`)].join('\n'), 'text/csv;charset=utf-8;'); }
+    function exportWord() {
+      const rows = state.students.map(s => `<tr><td>${escapeHtml(s.name)}</td><td>${gradeLabel(s.grade)}</td><td>${escapeHtml(s.section)}</td><td>${escapeHtml(s.phone)}</td><td>${escapeHtml(s.accessCode)}</td></tr>`).join('');
+      downloadFile('tavga_students.doc', '\ufeff' + `<html dir="rtl"><meta charset="utf-8"><body><table border="1" cellpadding="6">${rows}</table></body></html>`, 'application/msword;charset=utf-8;');
+    }
+    function exportJSON() {
+      downloadFile('tavga_backup.json', JSON.stringify({ schoolContact: state.schoolContact, staff: state.staff, permissions: state.permissions, students: state.students, weeklySchedule: state.weeklySchedule, preps: state.preps, directives: state.directives, books: state.books, homeworks: state.homeworks }, null, 2), 'application/json');
+    }
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const p = JSON.parse(String(reader.result || '{}'));
+          if (p.staff) { state.staff = p.staff; save('tavga_staff_codes_v2', state.staff); }
+          if (p.permissions) { state.permissions = p.permissions; save('tavga_permissions_v1', state.permissions); }
+          if (p.students) { state.students = p.students; save('tavga_students_v2', state.students); }
+          if (p.weeklySchedule) { state.weeklySchedule = p.weeklySchedule; save('tavga_weekly_schedule_v1', state.weeklySchedule); }
+          if (p.schoolContact) { state.schoolContact = p.schoolContact; save('tavga_school_contact_v1', state.schoolContact); }
+          renderAll();
+          toast('تمت الاستعادة');
+        } catch (err) { toast('JSON غير صالح'); }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    function renderSchoolContact() {
+      document.getElementById('schoolEmailInput').value = state.schoolContact.email || '';
+      document.getElementById('schoolEmergencyPhoneInput').value = state.schoolContact.emergencyPhone || '';
+      const badge = document.getElementById('emailVerifiedBadge');
+      badge.textContent = state.schoolContact.verified ? 'مؤكد' : 'غير مؤكد';
+      badge.className = state.schoolContact.verified ? 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700' : 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600';
+    }
+
+    function renderAdminStaffCodes() {
+      const q = (document.getElementById('staffSearchInput')?.value || '').trim().toLowerCase();
+      const list = state.staff.filter(m => !q || personName(m.name).toLowerCase().includes(q) || m.username.toLowerCase().includes(q));
+      document.getElementById('adminStaffCodesList').innerHTML = list.map(m => {
+        const isActive = m.active !== false;
+        return `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 truncate">${escapeHtml(personName(m.name))} <span class="text-slate-400 font-normal">(${escapeHtml(m.username)})</span></p>
+              <p class="font-mono text-[11px] ${isActive ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(m.code)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editStaffAccount('${escapeHtml(m.username)}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px]">تعديل</button>
+              ${m.username !== 'owner' ? `<button type="button" onclick="toggleStaffActive('${escapeHtml(m.username)}')" class="px-2 py-1 rounded-lg ${isActive ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'} font-bold text-[11px]">${isActive ? 'تعطيل' : 'تفعيل'}</button>` : ''}
+              ${m.username !== 'owner' ? `<button type="button" onclick="deleteStaffAccount('${escapeHtml(m.username)}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold text-[11px]">حذف</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPermissionsMatrix() {
+      const roles = [
+        { key: 'supervisor', label: 'المشرف' },
+        { key: 'principal', label: 'المدير' },
+        { key: 'deputy', label: 'المعاون' },
+        { key: 'teacher', label: 'المعلم' }
+      ];
+      document.getElementById('permissionsMatrix').innerHTML = roles.map(r => {
+        const p = state.permissions[r.key] || {};
+        return `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <span class="font-bold text-slate-800">${r.label}</span>
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${p.viewAll ? 'checked' : ''} onchange="togglePermission('${r.key}','viewAll')" /><span>عرض</span></label>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${p.directives ? 'checked' : ''} onchange="togglePermission('${r.key}','directives')" /><span>توجيه</span></label>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${p.books ? 'checked' : ''} onchange="togglePermission('${r.key}','books')" /><span>كتب</span></label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSupervisorPermissions() {
+      const p = state.permissions.supervisor || {};
+      document.getElementById('supervisorPermissionsBox').innerHTML = `
+        <h3 class="font-bold text-xs text-slate-800">صلاحيات المشرف</h3>
+        <p class="text-xs text-slate-600">عرض السجل: <strong>${p.viewAll ? 'مفعّل' : 'متوقف'}</strong> • إرسال توجيه: <strong>${p.directives ? 'مفعّل' : 'متوقف'}</strong> • الكتب: <strong>${p.books ? 'مفعّل' : 'متوقف'}</strong></p>
+      `;
+    }
+
+    function renderAdminStudents() {
+      document.getElementById('studentsCountBadge').textContent = String(state.students.length);
+      const q = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+      const list = state.students.filter(s => !q || s.name.toLowerCase().includes(q) || String(s.phone || '').includes(q) || String(s.accessCode || '').toLowerCase().includes(q));
+      updateSelectedStudentsUI();
+      document.getElementById('adminStudentsList').innerHTML = list.map(s => {
+        const isActive = s.active !== false;
+        const checked = state.selectedStudentIds.includes(s.id) ? 'checked' : '';
+        return `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${checked} onchange="toggleStudentSelect(${s.id}, this.checked)" class="rounded border-slate-300 text-blue-600 shrink-0" />
+              <div class="min-w-0">
+                <p class="truncate font-bold text-slate-800">${escapeHtml(s.name)} <span class="text-slate-400 font-normal">(${gradeLabel(s.grade)} ${escapeHtml(s.section)} • ${escapeHtml(s.phone || '')})</span></p>
+                <p class="font-mono text-[11px] ${isActive ? 'text-indigo-700' : 'text-rose-600'}">${escapeHtml(s.accessCode || '')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="rotateStudentCode(${s.id})" class="text-blue-600 font-bold text-[11px]">تجديد</button>
+              <button type="button" onclick="toggleStudentActive(${s.id})" class="${isActive ? 'text-amber-600' : 'text-emerald-600'} font-bold text-[11px]">${isActive ? 'تعطيل' : 'تفعيل'}</button>
+              <button type="button" onclick="deleteStudent(${s.id})" class="text-red-500 font-bold text-[11px]">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '';
+    }
+
+    function renderAdminSchedule() {
+      const sorted = [...state.weeklySchedule].sort((a, b) => Number(a.period) - Number(b.period));
+      document.getElementById('adminScheduleList').innerHTML = sorted.map(x => {
+        const t = state.staff.find(a => a.username === x.teacher);
+        const tName = t ? personName(t.name) : x.teacher;
+        return `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs gap-2">
+            <span class="truncate font-bold text-slate-800">${escapeHtml(x.day)} • ${escapeHtml(x.period)} • ${gradeLabel(x.grade)} - ${escapeHtml(x.section)} • ${escapeHtml(x.subject)} <span class="text-slate-400 font-normal">(${escapeHtml(tName)})</span></span>
+            <button type="button" onclick="deleteWeeklyScheduleSlot(${x.id})" class="text-red-500 font-bold shrink-0">حذف</button>
+          </div>
+        `;
+      }).join('') || '';
+    }
+
+    function renderTeacherSchedule() {
+      const day = document.getElementById('tScheduleDay').value;
+      const username = state.user?.username || 'ahmed';
+      const rows = state.weeklySchedule.filter(x => x.day === day && x.teacher === username).sort((a, b) => Number(a.period) - Number(b.period));
+      document.getElementById('tScheduleList').innerHTML = rows.map(x => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-extrabold text-blue-700">${escapeHtml(x.period)} • ${escapeHtml(x.subject)}</p>
+            <p class="text-slate-500 mt-0.5">${gradeLabel(x.grade)} — ${escapeHtml(x.section)}</p>
+          </div>
+          <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-bold">${escapeHtml(x.day)}</span>
+        </div>
+      `).join('') || '';
+    }
+
+    function renderPreps() {
+      const html = state.preps.map(p => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 text-xs">
+          <div class="flex justify-between font-bold text-slate-800">
+            <span>${escapeHtml(p.subject)} • ${gradeLabel(p.grade)}</span>
+            <span class="text-slate-400 font-normal">${escapeHtml(p.teacher)}</span>
+          </div>
+          <p class="text-slate-600 mt-1">${escapeHtml(p.topic)}</p>
+        </div>
+      `).join('') || '';
+      document.getElementById('tPrepList').innerHTML = html;
+      const box = `<div class="bg-white rounded-2xl p-3 border border-slate-100 space-y-2"><h3 class="text-xs font-extrabold text-slate-800">التحضير (${state.preps.length})</h3>${html}</div>`;
+      document.getElementById('principalSummary').innerHTML = box;
+      document.getElementById('supervisorSummary').innerHTML = box;
+    }
+
+    function renderHomework() {
+      const st = state.user?.role === 'parent' ? state.user.student : null;
+      const list = st ? state.homeworks.filter(h => String(h.grade) === String(st.grade) && String(h.section) === String(st.section)) : state.homeworks;
+      const card = h => {
+        let att = '';
+        if (h.attachment?.type === 'image') att = `<img src="${h.attachment.dataUrl}" onclick="openImage(this.src)" class="mt-2 w-full h-36 object-cover rounded-xl cursor-pointer" />`;
+        else if (h.attachment?.type === 'pdf') att = `<div class="mt-2 flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs"><span class="font-bold text-rose-700 truncate">${escapeHtml(h.attachment.name)}</span><a href="${h.attachment.dataUrl}" download="${escapeHtml(h.attachment.name)}" class="text-rose-700 font-bold underline">PDF</a></div>`;
+        return `<div class="bg-white rounded-2xl p-3 border border-slate-100"><div class="flex justify-between items-center text-[11px] text-slate-400 mb-1"><span>${gradeLabel(h.grade)} - ${escapeHtml(h.section || '')}</span><span>${escapeHtml(h.teacher || '')}</span></div><p class="text-xs font-bold text-slate-800">${escapeHtml(h.title)}</p><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(h.desc || '')}</p>${att}</div>`;
+      };
+      document.getElementById('tHomeworkList').innerHTML = state.homeworks.map(card).join('') || '';
+      document.getElementById('pPanel-homework').innerHTML = list.map(card).join('') || '';
+    }
+
+    function renderDirectives() {
+      document.getElementById('tDirectivesList').innerHTML = state.directives.map(d => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 text-xs">
+          <div class="flex justify-between text-[10px] text-slate-400"><strong class="text-slate-700">${escapeHtml(d.from)}</strong><span>${escapeHtml(d.time)}</span></div>
+          <p class="text-slate-700 mt-1">${escapeHtml(d.text)}</p>
+        </div>
+      `).join('') || '';
+    }
+
+    function renderBooks() {
+      const html = state.books.map(b => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 text-xs flex items-center justify-between gap-2">
+          <div class="min-w-0"><p class="font-bold text-slate-800 truncate">${escapeHtml(b.title)}</p>${b.file ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(b.file.name)}</p>` : ''}</div>
+          ${b.file ? `<a href="${b.file.dataUrl}" download="${escapeHtml(b.file.name)}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] shrink-0">تحميل</a>` : ''}
+        </div>
+      `).join('') || '';
+      document.getElementById('tBooksList').innerHTML = html;
+      document.getElementById('deputyBooksList').innerHTML = html;
+    }
+
+    function renderAll() {
+      applySchoolLogo();
+      renderSchoolContact();
+      renderAdminStaffCodes();
+      renderPermissionsMatrix();
+      renderSupervisorPermissions();
+      renderAdminStudents();
+      renderAdminSchedule();
+      renderTeacherSchedule();
+      renderPreps();
+      renderHomework();
+      renderDirectives();
+      renderBooks();
+    }
+
+    renderAll();
+    restoreSession();
+  </script>
+</body>
+</html>
