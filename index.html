@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مدرسة تاڤگة ذات المعايير الدولية</title>
+  <title>مدرسة تاڤگە ذات المعايير الدولية</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
@@ -51,12 +51,12 @@
         <form onsubmit="handleLogin(event)" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
           <div>
             <label id="lblLoginUser" class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم أو رقم الموبايل</label>
-            <input id="loginUser" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="owner / 07701234567" />
+            <input id="loginUser" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="" />
           </div>
           <div>
             <label id="lblLoginPass" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور / الكود الخاص</label>
             <div class="relative">
-              <input id="loginCode" type="password" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="OWN-9001" />
+              <input id="loginCode" type="password" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="" />
               <button type="button" onclick="toggleLoginCodeVisibility()" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
                 <i id="loginEyeIcon" class="fa-solid fa-eye"></i>
               </button>
@@ -83,17 +83,17 @@
           </div>
         </div>
 
-        <!-- استعادة حساب الأونر -->
+        <!-- استعادة حساب الاونر (بدون إظهار بيانات حساسة للعامة) -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
           <button type="button" onclick="toggleRecoveryBox()" class="w-full flex items-center justify-between text-xs font-bold text-slate-700">
-            <span id="lblRecoveryToggle"><i class="fa-solid fa-shield-halved text-amber-600 mx-1"></i>استعادة حساب الأونر</span>
+            <span id="lblRecoveryToggle"><i class="fa-solid fa-shield-halved text-amber-600 mx-1"></i>استعادة حساب الاونر</span>
             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
           </button>
           <div id="recoveryBox" class="hidden space-y-2 pt-2 border-t border-slate-100">
-            <input id="recEmail" type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="kirkuk.int.school@gmail.com" />
-            <input id="recPhone" type="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="رقم الطوارئ المسجل" />
+            <input id="recEmail" type="email" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="البريد الرسمي" />
+            <input id="recPhone" type="tel" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="رقم الطوارئ" />
             <button type="button" onclick="recoverOwnerAccount()" id="btnRecoverOwner" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-xs">تحقق واستعادة</button>
-            <p id="recoveryResult" class="hidden text-[11px] font-mono bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2"></p>
+            <p id="recoveryResult" class="hidden text-[11px] bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2"></p>
           </div>
         </div>
       </section>
@@ -194,7 +194,7 @@
         </div>
       </section>
 
-      <!-- واجهة المشرف (تضم المدير والمعاون) -->
+      <!-- واجهة المشرف -->
       <section id="supervisorView" class="hidden">
         <header class="bg-gradient-to-l from-purple-700 to-purple-600 text-white p-4 rounded-b-3xl shadow-sm">
           <div class="flex items-center justify-between">
@@ -307,7 +307,7 @@
               <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-envelope-circle-check text-blue-600 mx-1"></i>إيميل المدرسة</h3>
               <span id="emailVerifiedBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600">غير مؤكد</span>
             </div>
-            <input id="schoolEmailInput" type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="kirkuk.int.school@gmail.com" />
+            <input id="schoolEmailInput" type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="البريد الرسمي للمدرسة" />
             <input id="schoolEmergencyPhoneInput" type="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="رقم الطوارئ" />
             <div class="flex gap-1.5">
               <button type="button" onclick="sendSchoolVerificationCode()" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold">إرسال رمز</button>
@@ -321,7 +321,7 @@
           <div class="bg-white rounded-2xl p-3.5 border border-slate-100 space-y-2">
             <h3 class="font-bold text-xs text-emerald-800"><i class="fa-solid fa-mobile-screen-button mx-1"></i>إصدار كود ولي أمر</h3>
             <div class="grid grid-cols-3 gap-1.5">
-              <input id="quickParentPhone" type="tel" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="0770..." />
+              <input id="quickParentPhone" type="tel" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs" placeholder="رقم الموبايل" />
               <select id="quickParentGrade" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold">
                 <option value="1">1</option><option value="2">2</option><option value="3">3</option>
                 <option value="4">4</option><option value="5">5</option><option value="6">6</option>
@@ -538,7 +538,7 @@
       draftBook: null,
       pendingVerifyCode: '',
       selectedStudentIds: [],
-      schoolContact: loadStorage('tavga_school_contact_v1', { email: 'kirkuk.int.school@gmail.com', emergencyPhone: '', verified: false }),
+      schoolContact: loadStorage('tavga_school_contact_v1', { email: '', emergencyPhone: '', verified: false }),
       staff: loadStorage('tavga_staff_codes_v2', DEFAULT_STAFF),
       permissions: loadStorage('tavga_permissions_v1', DEFAULT_PERMISSIONS),
       students: loadStorage('tavga_students_v2', [
@@ -666,7 +666,7 @@
       if (!email || !email.includes('@')) return toast('اكتب إيميل صحيح');
       state.pendingVerifyCode = String(Math.floor(100000 + Math.random() * 900000));
       const hint = document.getElementById('schoolVerifyHint');
-      hint.textContent = `رمز التأكيد: ${state.pendingVerifyCode}`;
+      hint.textContent = `تم إرسال رمز التأكيد إلى ${email}`;
       hint.classList.remove('hidden');
     }
 
@@ -688,9 +688,8 @@
       const res = document.getElementById('recoveryResult');
       const savedEmail = (state.schoolContact.email || '').trim().toLowerCase();
       const savedPhone = normalizePhone(state.schoolContact.emergencyPhone || '');
-      if ((!savedEmail && !savedPhone) || (savedEmail && email === savedEmail) || (savedPhone && phone === savedPhone)) {
-        const owner = state.staff.find(a => a.username === 'owner');
-        res.textContent = `owner / ${owner?.code || 'OWN-9001'}`;
+      if (savedEmail && email === savedEmail && (!savedPhone || phone === savedPhone)) {
+        res.textContent = 'تم التحقق. راجع الإدارة أو البريد المربوط لتأكيد الدخول.';
       } else {
         res.textContent = 'غير مطابق';
       }
